@@ -1,0 +1,49 @@
+# Blueprint Render : API Django + PostgreSQL.
+# Le frontend est hébergé sur Cloudflare Pages (voir frontend/public/_redirects).
+services:
+  - type: web
+    name: recueil-api
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    startCommand: python manage.py migrate && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT
+    healthCheckPath: /api/cantiques/
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.10"
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_CODE
+        sync: false
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: CSRF_TRUSTED_ORIGINS
+        value: "https://*.onrender.com"
+      - key: DB_ENGINE
+        value: postgresql
+      - key: DB_NAME
+        fromDatabase:
+          name: recueil-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: recueil-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: recueil-db
+          property: password
+      - key: DB_HOST
+        fromDatabase:
+          name: recueil-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: recueil-db
+          property: port
+
+databases:
+  - name: recueil-db
+    plan: free

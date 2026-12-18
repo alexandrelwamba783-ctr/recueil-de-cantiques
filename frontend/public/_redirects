@@ -1,0 +1,6 @@
+# Cloudflare Pages : l'API est servie par le backend Render.
+# Remplacez le domaine ci-dessous par celui de votre service Render si différent.
+/api/* https://recueil-api.onrender.com/api/:splat 200
+
+# Application monopage (React Router) : toute autre route renvoie index.html.
+/* /index.html 200
