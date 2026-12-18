@@ -3,7 +3,7 @@ from pathlib import Path
 from django.conf import settings
 from rest_framework import serializers
 
-from .models import Cantique
+from .models import Cantique, Categorie
 
 TYPES_BLOC_AUTORISES = {"couplet", "refrain"}
 
@@ -18,6 +18,24 @@ def valider_taille_audio(fichier):
 def valider_extension_audio(fichier):
     if Path(fichier.name).suffix.lower() != ".mp3":
         raise serializers.ValidationError("Le fichier audio doit être au format MP3.")
+
+
+class CategorieSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Categorie
+        fields = ["id", "nom", "cree_le"]
+        read_only_fields = ["id", "cree_le"]
+
+    def validate_nom(self, valeur):
+        nom = valeur.strip()
+        if not nom:
+            raise serializers.ValidationError("Le nom de la catégorie est obligatoire.")
+        ensemble = Categorie.objects.filter(nom__iexact=nom)
+        if self.instance is not None:
+            ensemble = ensemble.exclude(pk=self.instance.pk)
+        if ensemble.exists():
+            raise serializers.ValidationError("Cette catégorie existe déjà.")
+        return nom
 
 
 class CantiqueSerializer(serializers.ModelSerializer):

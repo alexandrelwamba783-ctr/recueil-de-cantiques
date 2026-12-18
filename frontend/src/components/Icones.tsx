@@ -267,6 +267,18 @@ export function IconeMembres({ taille = 22, ...reste }: ProprietesIcone) {
   );
 }
 
+export function IconePartager({ taille = 20, ...reste }: ProprietesIcone) {
+  return (
+    <svg {...base(taille)} {...reste}>
+      <circle cx="18" cy="5" r="3" />
+      <circle cx="6" cy="12" r="3" />
+      <circle cx="18" cy="19" r="3" />
+      <path d="m8.6 10.6 6.8-4.2" />
+      <path d="m8.6 13.4 6.8 4.2" />
+    </svg>
+  );
+}
+
 export function IconeChevron({ taille = 18, ...reste }: ProprietesIcone) {
   return (
     <svg {...base(taille)} {...reste}>

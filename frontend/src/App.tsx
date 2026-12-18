@@ -8,6 +8,7 @@ import { CantiquePage } from "./pages/CantiquePage";
 import { ComptePage } from "./pages/ComptePage";
 import { ConnexionPage } from "./pages/ConnexionPage";
 import { FavorisPage } from "./pages/FavorisPage";
+import { CategoriesPage } from "./pages/gestion/CategoriesPage";
 import { FormulaireCantiquePage } from "./pages/gestion/FormulaireCantiquePage";
 import { MembresPage } from "./pages/gestion/MembresPage";
 import { InscriptionPage } from "./pages/InscriptionPage";
@@ -92,6 +93,7 @@ export default function App() {
                 element={<FormulaireCantiquePage />}
               />
               <Route path="membres" element={<MembresPage />} />
+              <Route path="categories" element={<CategoriesPage />} />
             </Route>
           </Route>
           <Route path="*" element={<IntrouvablePage />} />

@@ -20,6 +20,10 @@ import {
   nombreDansCategorie,
 } from "../utils/categories";
 import { formaterDateDuJour } from "../utils/date";
+import {
+  effacerDernierCantiqueId,
+  lireDernierCantiqueId,
+} from "../utils/dernierCantique";
 
 export function AccueilPage() {
   const { utilisateur, estAdmin } = useAuth();
@@ -43,6 +47,22 @@ export function AccueilPage() {
   }, [cantiques, numeroJour]);
 
   const nombreFavoris = favoris?.length ?? 0;
+
+  const [dernierId, setDernierId] = useState<number | null>(() =>
+    lireDernierCantiqueId(),
+  );
+  const cantiqueEnCours = useMemo(
+    () =>
+      dernierId === null
+        ? null
+        : (cantiques?.find((cantique) => cantique.id === dernierId) ?? null),
+    [cantiques, dernierId],
+  );
+
+  function oublierDernierCantique() {
+    effacerDernierCantiqueId();
+    setDernierId(null);
+  }
   const chargementInitial =
     cantiques === undefined ||
     (cantiques.length === 0 && (etat === "inattente" || etat === "en_cours"));
@@ -60,9 +80,13 @@ export function AccueilPage() {
           <p className="accueil-hero__sous-titre">
             Votre recueil de cantiques, à portée de main — même sans connexion.
           </p>
-          <Link to="/recherche" className="accueil-recherche">
+          <Link
+            to="/recherche"
+            className="accueil-recherche"
+            aria-label="Rechercher un cantique"
+            title="Rechercher un cantique"
+          >
             <IconeLoupe taille={20} />
-            <span>Rechercher un cantique…</span>
           </Link>
         </div>
         <img
@@ -146,6 +170,29 @@ export function AccueilPage() {
             </div>
           </section>
 
+          {cantiqueEnCours && (
+            <section
+              className="accueil-section"
+              aria-labelledby="accueil-continuer"
+            >
+              <div className="accueil-section__entete">
+                <h2 className="accueil-section__titre" id="accueil-continuer">
+                  Continuer la lecture
+                </h2>
+                <button
+                  type="button"
+                  className="accueil-section__lien bouton-lien"
+                  onClick={oublierDernierCantique}
+                >
+                  Effacer
+                </button>
+              </div>
+              <ul className="liste-cantiques liste-cantiques--unique">
+                <CarteCantique cantique={cantiqueEnCours} />
+              </ul>
+            </section>
+          )}
+
           {categories.length > 0 && (
             <section
               className="accueil-section"
@@ -209,16 +256,26 @@ export function AccueilPage() {
                 <Link
                   to="/gestion/cantiques/nouveau"
                   className="bouton bouton--primaire"
+                  aria-label="Publier un cantique"
+                  title="Publier un cantique"
                 >
                   <IconePlus taille={18} />
-                  Publier un cantique
                 </Link>
                 <Link
                   to="/gestion/membres"
                   className="bouton bouton--secondaire"
+                  aria-label="Gérer les membres"
+                  title="Gérer les membres"
                 >
                   <IconeMembres taille={18} />
-                  Gérer les membres
+                </Link>
+                <Link
+                  to="/gestion/categories"
+                  className="bouton bouton--secondaire"
+                  aria-label="Gérer les catégories"
+                  title="Gérer les catégories"
+                >
+                  <IconeEtiquette taille={18} />
                 </Link>
               </div>
             </section>

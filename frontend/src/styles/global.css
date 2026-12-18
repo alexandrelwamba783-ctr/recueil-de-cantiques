@@ -2950,6 +2950,238 @@ a.accueil-stat:hover {
   box-shadow: var(--ombre);
 }
 
+/* Fond immersif : halos vert/or qui dérivent lentement + rayons dorés.
+   Les deux calques sont fixes, derrière le contenu (#root passe au-dessus),
+   et leurs teintes restent assez faibles pour préserver la lisibilité. */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  pointer-events: none;
+}
+
+body::before {
+  inset: -6%;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 55% 38% at 88% -4%, rgba(232, 199, 102, 0.38), transparent 62%),
+    radial-gradient(ellipse 50% 42% at -8% 12%, rgba(47, 122, 114, 0.24), transparent 62%),
+    radial-gradient(ellipse 60% 40% at 50% 112%, rgba(47, 122, 114, 0.16), transparent 65%),
+    radial-gradient(ellipse 35% 25% at 70% 45%, rgba(217, 164, 65, 0.07), transparent 70%);
+  animation: halo-derive 26s ease-in-out infinite alternate;
+}
+
+body::after {
+  inset: 0;
+  z-index: 0;
+  background: repeating-conic-gradient(
+    from -90deg at 50% -12%,
+    rgba(183, 121, 31, 0.08) 0deg 5deg,
+    transparent 5deg 13deg
+  );
+  -webkit-mask-image: radial-gradient(
+    ellipse 95% 62% at 50% -4%,
+    #000 0%,
+    transparent 72%
+  );
+  mask-image: radial-gradient(
+    ellipse 95% 62% at 50% -4%,
+    #000 0%,
+    transparent 72%
+  );
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes halo-derive {
+  from {
+    transform: translate3d(-1.5%, -1%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(1.5%, 1.2%, 0) scale(1.04);
+  }
+}
+
+:root[data-theme="dark"] body::before {
+  background:
+    radial-gradient(ellipse 55% 38% at 88% -4%, rgba(217, 164, 65, 0.16), transparent 62%),
+    radial-gradient(ellipse 50% 42% at -8% 12%, rgba(101, 189, 176, 0.18), transparent 62%),
+    radial-gradient(ellipse 60% 40% at 50% 112%, rgba(101, 189, 176, 0.1), transparent 65%),
+    radial-gradient(ellipse 35% 25% at 70% 45%, rgba(232, 199, 102, 0.05), transparent 70%);
+}
+
+:root[data-theme="dark"] body::after {
+  background: repeating-conic-gradient(
+    from -90deg at 50% -12%,
+    rgba(232, 199, 102, 0.05) 0deg 5deg,
+    transparent 5deg 13deg
+  );
+}
+
+/* Le hero reprend le motif de rayons, derrière le texte. */
+.accueil-hero {
+  background:
+    repeating-conic-gradient(
+      from -90deg at 85% 0%,
+      rgba(255, 255, 255, 0.05) 0deg 6deg,
+      transparent 6deg 14deg
+    ),
+    radial-gradient(120% 160% at 105% 0%, rgba(217, 164, 65, 0.32), transparent 55%),
+    radial-gradient(90% 140% at 0% 115%, rgba(101, 189, 176, 0.3), transparent 60%),
+    linear-gradient(140deg, #1d574f 0%, #10302c 100%);
+}
+
+/* La carte profil reçoit le même halo or, en douceur. */
+.profil-carte {
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(232, 199, 102, 0.28) 0%, transparent 52%),
+    radial-gradient(120% 140% at 100% 0%, var(--primaire-clair) 0%, transparent 55%),
+    var(--surface);
+}
+
+/* Effet verre (glassmorphism) — en-tête, barre basse flottante, toast.
+   Le préfixe -webkit- est indispensable sur Android (Chrome anciens,
+   Samsung Internet, WebView) ; @supports ci-dessous garantit un fond
+   opaque lisible quand le flou d'arrière-plan n'est pas disponible. */
+.entete {
+  background: rgba(246, 244, 239, 0.78);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  backdrop-filter: blur(18px) saturate(1.6);
+}
+
+:root[data-theme="dark"] .entete {
+  background: rgba(17, 22, 20, 0.72);
+}
+
+.navigation--pied .navigation__interieur {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(255, 255, 255, 0.65);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 12px 32px rgba(28, 27, 24, 0.16);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  backdrop-filter: blur(18px) saturate(1.6);
+}
+
+:root[data-theme="dark"] .navigation--pied .navigation__interieur {
+  background: rgba(26, 33, 30, 0.72);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 12px 32px rgba(0, 0, 0, 0.4);
+}
+
+.toast {
+  -webkit-backdrop-filter: blur(10px) saturate(1.4);
+  backdrop-filter: blur(10px) saturate(1.4);
+}
+
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  .entete {
+    background: var(--fond);
+  }
+
+  .navigation--pied .navigation__interieur {
+    background: var(--surface);
+  }
+}
+
+/* Fond photo (vagues vertes douces) : la photo remplace les halos ;
+   un voile clair (ou sombre en thème sombre) garde les textes lisibles.
+   Les rayons dorés sont masqués pour laisser la photo respirer. */
+body::before {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(248, 250, 246, 0.62) 0%,
+      rgba(248, 250, 246, 0.42) 45%,
+      rgba(248, 250, 246, 0.58) 100%
+    ),
+    url("/fond-vert.webp") center 30% / cover no-repeat;
+}
+
+body::after {
+  display: none;
+}
+
+:root[data-theme="dark"] body::before {
+  background:
+    linear-gradient(rgba(10, 17, 15, 0.8), rgba(10, 17, 15, 0.87)),
+    url("/fond-vert.webp") center 30% / cover no-repeat;
+}
+
+/* Navigation icônes seules : pastilles centrées, cibles tactiles larges. */
+.navigation-entete .navigation__lien {
+  min-width: 2.75rem;
+  justify-content: center;
+}
+
+.accueil-recherche {
+  justify-content: center;
+  width: auto;
+  min-width: 2.9rem;
+  border-radius: 999px;
+}
+
+/* Gestion des catégories (administration) */
+.formulaire-categorie .champ {
+  margin-bottom: 0.85rem;
+}
+
+.formulaire-categorie .bouton {
+  align-self: flex-start;
+}
+
+.liste-categories-gestion {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.ligne-categorie {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.9rem 1rem;
+}
+
+.ligne-categorie__textes {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.ligne-categorie__nom {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.ligne-categorie__info {
+  color: var(--texte-secondaire);
+  font-size: 0.85rem;
+}
+
+/* Bouton au style de lien (ex. « Effacer » dans Continuer la lecture). */
+.bouton-lien {
+  padding: 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bouton-lien:active {
+  transform: scale(0.96);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

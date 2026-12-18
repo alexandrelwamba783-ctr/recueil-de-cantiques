@@ -13,6 +13,7 @@ export default defineConfig({
       injectRegister: null,
       includeAssets: [
         "logo-ete.png",
+        "fond-vert.webp",
         "icons/favicon-16.png",
         "icons/favicon-32.png",
         "icons/apple-touch-icon.png",
@@ -96,7 +97,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ["**/*.{js,css,html,png,svg,ico,webmanifest,woff2}"],
+        globPatterns: ["**/*.{js,css,html,png,svg,ico,webp,webmanifest,woff2}"],
         navigateFallback: "index.html",
         navigateFallbackDenylist: [
           /^\/api\//,

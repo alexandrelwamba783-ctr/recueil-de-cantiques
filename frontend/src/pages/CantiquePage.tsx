@@ -4,13 +4,19 @@ import { Link, useParams } from "react-router-dom";
 import { BlocParoles } from "../components/BlocParoles";
 import { BoutonFavori } from "../components/BoutonFavori";
 import { Chargement, EtatVide } from "../components/Etats";
-import { IconeCopier, IconeModifier, IconeRetour } from "../components/Icones";
+import {
+  IconeCopier,
+  IconeModifier,
+  IconePartager,
+  IconeRetour,
+} from "../components/Icones";
 import { LecteurAudio } from "../components/LecteurAudio";
 import { useAuth } from "../context/AuthContext";
 import { TAILLES_TEXTE, usePreferences } from "../context/PreferencesContext";
 import { useSync } from "../context/SyncContext";
 import { useToast } from "../context/ToastContext";
 import { db } from "../db/db";
+import { enregistrerDernierCantiqueId } from "../utils/dernierCantique";
 import { texteCantiquePourCopie } from "../utils/texte";
 
 export function CantiquePage() {
@@ -44,6 +50,11 @@ export function CantiquePage() {
       numeroCouplet += 1;
       return { bloc, index, numeroCouplet };
     });
+  }, [cantique]);
+
+  // Retrouvailles à l'accueil : on garde une trace du cantique consulté.
+  useEffect(() => {
+    if (cantique) enregistrerDernierCantiqueId(cantique.id);
   }, [cantique]);
 
   useEffect(() => {
@@ -98,11 +109,36 @@ export function CantiquePage() {
     }
   }
 
+  async function partagerCantique() {
+    if (!cantique) return;
+    const texte = texteCantiquePourCopie(cantique);
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: `Cantique n° ${cantique.numero} — ${cantique.titre}`,
+          text: texte,
+        });
+        return;
+      } catch (erreur) {
+        // Annulation par l'utilisateur : rien à signaler.
+        if (erreur instanceof DOMException && erreur.name === "AbortError") {
+          return;
+        }
+      }
+    }
+    // Sans partage natif, on retombe sur la copie du texte.
+    await copierCantique();
+  }
+
   return (
     <article className="page-cantique">
-      <Link to="/recueil" className="lien-retour">
+      <Link
+        to="/recueil"
+        className="lien-retour"
+        aria-label="Retour aux cantiques"
+        title="Retour aux cantiques"
+      >
         <IconeRetour taille={18} />
-        Retour aux cantiques
       </Link>
 
       <header className="entete-cantique">
@@ -118,6 +154,15 @@ export function CantiquePage() {
               title="Copier le cantique"
             >
               <IconeCopier taille={18} />
+            </button>
+            <button
+              type="button"
+              className="bouton-icone"
+              onClick={() => void partagerCantique()}
+              aria-label="Partager le cantique"
+              title="Partager le cantique"
+            >
+              <IconePartager taille={18} />
             </button>
             {estAdmin && (
               <Link

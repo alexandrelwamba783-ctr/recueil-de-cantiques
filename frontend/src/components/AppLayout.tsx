@@ -28,25 +28,28 @@ function LiensNavigation() {
         to="/"
         end
         className={({ isActive }) => classeLien(isActive)}
+        aria-label="Accueil"
+        title="Accueil"
       >
-        <IconeAccueil taille={22} />
-        <span>Accueil</span>
+        <IconeAccueil taille={24} />
       </NavLink>
       <NavLink
         to="/recherche"
         className={({ isActive }) => classeLien(isActive)}
+        aria-label="Recherche"
+        title="Recherche"
       >
-        <IconeLoupe taille={22} />
-        <span>Recherche</span>
+        <IconeLoupe taille={24} />
       </NavLink>
       <NavLink
         to="/recueil"
         className={({ isActive }) =>
           classeLien(isActive || pathname.startsWith("/cantiques"))
         }
+        aria-label="Recueil"
+        title="Recueil"
       >
-        <IconeRecueil taille={22} />
-        <span>Recueil</span>
+        <IconeRecueil taille={24} />
       </NavLink>
     </>
   );

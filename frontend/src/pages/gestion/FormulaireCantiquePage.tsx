@@ -1,6 +1,7 @@
 import { useLiveQuery } from "dexie-react-hooks";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { listerCategoriesApi } from "../../api/categories";
 import { apiFetch, ErreurApi } from "../../api/client";
 import { Alerte, Chargement, EtatVide } from "../../components/Etats";
 import {
@@ -16,6 +17,7 @@ import { synchroniserFavoris } from "../../db/favoris";
 import { db } from "../../db/db";
 import { synchroniserCantiques } from "../../db/sync";
 import { useEnLigne } from "../../hooks/useEnLigne";
+import { listerCategories } from "../../utils/categories";
 import type { Cantique, TypeBloc } from "../../types";
 import {
   erreursParChamp,
@@ -58,6 +60,32 @@ export function FormulaireCantiquePage() {
   const [erreurGenerale, setErreurGenerale] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
   const [suppression, setSuppression] = useState(false);
+  const [categoriesServeur, setCategoriesServeur] = useState<string[]>([]);
+  const tousCantiquesLocaux = useLiveQuery(() => db.cantiques.toArray(), []);
+
+  // Catégories proposées : celles de l'administration + celles déjà utilisées.
+  const categoriesProposees = useMemo(() => {
+    const ensemble = new Set<string>(categoriesServeur);
+    for (const nom of listerCategories(tousCantiquesLocaux ?? [])) {
+      ensemble.add(nom);
+    }
+    return Array.from(ensemble).sort((a, b) => a.localeCompare(b, "fr"));
+  }, [categoriesServeur, tousCantiquesLocaux]);
+
+  useEffect(() => {
+    if (!enLigne) return;
+    let annule = false;
+    listerCategoriesApi()
+      .then((liste) => {
+        if (!annule) setCategoriesServeur(liste.map((c) => c.nom));
+      })
+      .catch(() => {
+        // Hors ligne ou indisponible : les catégories locales suffisent.
+      });
+    return () => {
+      annule = true;
+    };
+  }, [enLigne]);
 
   useEffect(() => {
     if (!enEdition || !cantique || initialise) return;
@@ -292,9 +320,10 @@ export function FormulaireCantiquePage() {
       <Link
         to={enEdition ? `/cantiques/${identifiant}` : "/recueil"}
         className="lien-retour"
+        aria-label={enEdition ? "Retour au cantique" : "Retour aux cantiques"}
+        title={enEdition ? "Retour au cantique" : "Retour aux cantiques"}
       >
         <IconeRetour taille={18} />
-        {enEdition ? "Retour au cantique" : "Retour aux cantiques"}
       </Link>
 
       <h1 className="titre-page">
@@ -367,7 +396,6 @@ export function FormulaireCantiquePage() {
               id="cantique-auteur"
               name="auteur"
               type="text"
-              placeholder="Ex. : Paul Gerhardt, A. Vinet…"
               value={auteur}
               onChange={(e) => {
                 setAuteur(e.target.value);
@@ -387,7 +415,7 @@ export function FormulaireCantiquePage() {
                 id="cantique-categorie"
                 name="categorie"
                 type="text"
-                placeholder="Louange, Noël, Adoration…"
+                list="categories-proposees"
                 value={categorie}
                 onChange={(e) => {
                   setCategorie(e.target.value);
@@ -395,6 +423,11 @@ export function FormulaireCantiquePage() {
                 }}
                 aria-invalid={Boolean(erreurs.categorie)}
               />
+              <datalist id="categories-proposees">
+                {categoriesProposees.map((nom) => (
+                  <option key={nom} value={nom} />
+                ))}
+              </datalist>
               {erreurs.categorie && (
                 <p className="message-erreur-champ">{erreurs.categorie}</p>
               )}
@@ -406,7 +439,6 @@ export function FormulaireCantiquePage() {
                 id="cantique-langue"
                 name="langue"
                 type="text"
-                placeholder="Français…"
                 value={langue}
                 onChange={(e) => {
                   setLangue(e.target.value);
@@ -519,17 +551,19 @@ export function FormulaireCantiquePage() {
                 type="button"
                 className="bouton bouton--secondaire bouton--petit"
                 onClick={() => ajouterBloc("couplet")}
+                aria-label="Ajouter un couplet"
+                title="Ajouter un couplet"
               >
                 <IconePlus taille={18} />
-                Ajouter un couplet
               </button>
               <button
                 type="button"
                 className="bouton bouton--secondaire bouton--petit"
                 onClick={() => ajouterBloc("refrain")}
+                aria-label="Ajouter un refrain"
+                title="Ajouter un refrain"
               >
                 <IconePlus taille={18} />
-                Ajouter un refrain
               </button>
             </div>
           </div>
@@ -601,9 +635,12 @@ export function FormulaireCantiquePage() {
             className="bouton bouton--danger bouton--bloc"
             onClick={() => void supprimer()}
             disabled={suppression || envoi || !enLigne}
+            aria-label={
+              suppression ? "Suppression en cours" : "Supprimer ce cantique"
+            }
+            title="Supprimer ce cantique"
           >
             <IconePoubelle taille={18} />
-            {suppression ? "Suppression…" : "Supprimer ce cantique"}
           </button>
         </section>
       )}

@@ -45,7 +45,6 @@ export function BoutonFavori({
         taille={afficherLibelle ? 20 : 22}
         rempli={Boolean(estFavori)}
       />
-      {afficherLibelle && <span>{estFavori ? "Retirer" : "Ajouter"}</span>}
     </button>
   );
 }

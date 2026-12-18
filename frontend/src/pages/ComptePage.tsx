@@ -5,6 +5,7 @@ import {
   IconeChevron,
   IconeCoeur,
   IconeDeconnexion,
+  IconeEtiquette,
   IconeLoupe,
   IconeLune,
   IconeMembres,
@@ -217,6 +218,18 @@ export function ComptePage() {
                 <span className="ligne-profil__titre">Gérer les membres</span>
                 <span className="ligne-profil__aide">
                   Consulter les membres et réinitialiser un mot de passe
+                </span>
+              </span>
+              <IconeChevron taille={18} />
+            </Link>
+            <Link to="/gestion/categories" className="ligne-profil">
+              <span className="ligne-profil__icone" aria-hidden="true">
+                <IconeEtiquette taille={20} />
+              </span>
+              <span className="ligne-profil__textes">
+                <span className="ligne-profil__titre">Gérer les catégories</span>
+                <span className="ligne-profil__aide">
+                  Ajouter ou supprimer les catégories du recueil
                 </span>
               </span>
               <IconeChevron taille={18} />

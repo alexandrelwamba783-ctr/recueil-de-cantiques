@@ -1,13 +1,14 @@
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404
 from rest_framework import generics
+from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 
 from comptes.permissions import EstAdministrateur
 
-from .models import Cantique
-from .serializers import CantiqueSerializer
+from .models import Cantique, Categorie
+from .serializers import CantiqueSerializer, CategorieSerializer
 
 METHODES_ADMIN = {"POST", "PUT", "PATCH", "DELETE"}
 
@@ -35,6 +36,35 @@ class DetailCantiqueVue(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = [PermissionCantique]
     queryset = Cantique.objects.select_related("publie_par").all()
     http_method_names = ["get", "patch", "delete", "head", "options"]
+
+
+class PermissionCategorie(EstAdministrateur):
+    """Lecture pour tout compte connecté, écriture pour les administrateurs."""
+
+    def has_permission(self, request, view):
+        if request.method in METHODES_ADMIN:
+            return super().has_permission(request, view)
+        return bool(request.user and request.user.is_authenticated)
+
+
+class ListeCategoriesVue(generics.ListCreateAPIView):
+    serializer_class = CategorieSerializer
+    permission_classes = [PermissionCategorie]
+    queryset = Categorie.objects.order_by("nom")
+
+
+class DetailCategorieVue(generics.DestroyAPIView):
+    serializer_class = CategorieSerializer
+    permission_classes = [PermissionCategorie]
+    queryset = Categorie.objects.all()
+
+    def perform_destroy(self, instance):
+        if Cantique.objects.filter(categorie__iexact=instance.nom).exists():
+            raise ValidationError(
+                {"nom": "Cette catégorie est utilisée par des cantiques. "
+                        "Retirez-la d'abord de ces cantiques."}
+            )
+        super().perform_destroy(instance)
 
 
 class AudioCantiqueVue(APIView):

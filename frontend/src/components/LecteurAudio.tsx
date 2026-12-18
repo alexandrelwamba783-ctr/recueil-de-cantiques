@@ -163,9 +163,14 @@ export function LecteurAudio({ cantique }: { cantique: CantiqueLocal }) {
               className="bouton bouton--secondaire bouton--bloc"
               onClick={() => void telecharger()}
               disabled={enregistrement}
+              aria-label={
+                enregistrement
+                  ? "Enregistrement en cours"
+                  : "Télécharger l'audio"
+              }
+              title="Télécharger"
             >
               <IconeTelecharger taille={18} />
-              {enregistrement ? "Enregistrement…" : "Télécharger"}
             </button>
           )}
 

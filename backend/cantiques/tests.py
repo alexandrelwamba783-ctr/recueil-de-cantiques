@@ -10,7 +10,7 @@ from rest_framework.test import APITestCase
 from comptes.models import Utilisateur
 from favoris.models import Favori
 
-from .models import Cantique
+from .models import Cantique, Categorie
 
 LISTE = "/api/cantiques/"
 
@@ -407,3 +407,52 @@ class FavorisTests(BaseCantiquesTest):
         self.assertEqual(self.client.get("/api/favoris/").status_code, 401)
         self.assertEqual(self.client.put(f"/api/favoris/{self.cantique.id}/").status_code, 401)
         self.assertEqual(self.client.delete(f"/api/favoris/{self.cantique.id}/").status_code, 401)
+
+
+CATEGORIES = "/api/categories/"
+
+
+class CategoriesTest(BaseCantiquesTest):
+    def setUp(self):
+        super().setUp()
+        self.access_admin = self.jeton("Admin", "Test", "admin-secret")
+        self.access_membre = self.jeton("Jean", "Dupont", "membre-secret")
+
+    def test_admin_ajoute_et_liste(self):
+        self.authentifier(self.access_admin)
+        reponse = self.client.post(CATEGORIES, {"nom": "  Noël  "}, format="json")
+        self.assertEqual(reponse.status_code, 201, reponse.data)
+        self.assertEqual(reponse.data["nom"], "Noël")
+        liste = self.client.get(CATEGORIES)
+        self.assertEqual([c["nom"] for c in liste.data], ["Noël"])
+
+    def test_membre_lit_mais_ne_cree_pas(self):
+        self.authentifier(self.access_membre)
+        self.assertEqual(self.client.get(CATEGORIES).status_code, 200)
+        reponse = self.client.post(CATEGORIES, {"nom": "Noël"}, format="json")
+        self.assertEqual(reponse.status_code, 403)
+        self.assertEqual(Categorie.objects.count(), 0)
+
+    def test_doublon_refuse(self):
+        Categorie.objects.create(nom="Noël")
+        self.authentifier(self.access_admin)
+        reponse = self.client.post(CATEGORIES, {"nom": "noël"}, format="json")
+        self.assertEqual(reponse.status_code, 400)
+
+    def test_suppression_refusee_si_utilisee(self):
+        categorie = Categorie.objects.create(nom="Louange")  # cantique de setUp
+        self.authentifier(self.access_admin)
+        reponse = self.client.delete(f"{CATEGORIES}{categorie.id}/")
+        self.assertEqual(reponse.status_code, 400)
+        self.assertTrue(Categorie.objects.filter(pk=categorie.id).exists())
+
+    def test_suppression_libre_pour_admin(self):
+        categorie = Categorie.objects.create(nom="Libre")
+        self.authentifier(self.access_membre)
+        self.assertEqual(self.client.delete(f"{CATEGORIES}{categorie.id}/").status_code, 403)
+        self.authentifier(self.access_admin)
+        self.assertEqual(self.client.delete(f"{CATEGORIES}{categorie.id}/").status_code, 204)
+        self.assertFalse(Categorie.objects.filter(pk=categorie.id).exists())
+
+    def test_anonyme_refuse_categories(self):
+        self.assertEqual(self.client.get(CATEGORIES).status_code, 401)

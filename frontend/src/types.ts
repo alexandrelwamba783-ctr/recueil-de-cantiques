@@ -24,6 +24,12 @@ export interface CantiqueLocal extends Cantique {
   syncedAt: number;
 }
 
+export interface CategorieServeur {
+  id: number;
+  nom: string;
+  cree_le: string;
+}
+
 export type Role = "membre" | "admin";
 
 export interface Utilisateur {

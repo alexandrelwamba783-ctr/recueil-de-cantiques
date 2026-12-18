@@ -12,6 +12,21 @@ def chemin_audio(instance, nom_fichier):
     return f"cantiques/audio/{uuid.uuid4().hex}{extension}"
 
 
+class Categorie(models.Model):
+    """Catégorie proposée dans le recueil (ajoutée par un administrateur)."""
+
+    nom = models.CharField("nom", max_length=100, unique=True)
+    cree_le = models.DateTimeField("créée le", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "catégorie"
+        verbose_name_plural = "catégories"
+        ordering = ["nom"]
+
+    def __str__(self):
+        return self.nom
+
+
 class Cantique(models.Model):
     numero = models.PositiveIntegerField(
         "numéro", unique=True, validators=[MinValueValidator(1)]

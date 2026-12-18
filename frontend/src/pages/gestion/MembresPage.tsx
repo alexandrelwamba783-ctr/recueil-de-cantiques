@@ -131,9 +131,13 @@ export function MembresPage() {
 
   return (
     <div className="page-gestion">
-      <Link to="/compte" className="lien-retour">
+      <Link
+        to="/compte"
+        className="lien-retour"
+        aria-label="Retour au compte"
+        title="Retour au compte"
+      >
         <IconeRetour taille={18} />
-        Retour au compte
       </Link>
 
       <h1 className="titre-page">Membres</h1>

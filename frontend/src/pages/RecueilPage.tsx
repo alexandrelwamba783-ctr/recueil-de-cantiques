@@ -70,9 +70,10 @@ export function RecueilPage() {
           <Link
             to="/gestion/cantiques/nouveau"
             className="bouton bouton--secondaire bouton--petit"
+            aria-label="Nouveau cantique"
+            title="Nouveau cantique"
           >
             <IconePlus taille={18} />
-            Nouveau cantique
           </Link>
         )}
       </div>
