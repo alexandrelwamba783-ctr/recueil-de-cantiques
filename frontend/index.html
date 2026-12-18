@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#f6f4ef" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="application-name" content="Recueil" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Recueil" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta
+      name="description"
+      content="Recueil de cantiques — Chants de l'Évangile : consultez, recherchez, lisez et écoutez les cantiques, même hors connexion."
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="/icons/favicon-32.png"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="16x16"
+      href="/icons/favicon-16.png"
+    />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="/icons/apple-touch-icon.png"
+    />
+    <title>Recueil de cantiques</title>
+    <script>
+      try {
+        var theme = localStorage.getItem("recueil.theme");
+        var sombre =
+          theme === "sombre" ||
+          (theme !== "clair" &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches);
+        if (sombre) {
+          document.documentElement.dataset.theme = "dark";
+          document.documentElement.style.colorScheme = "dark";
+        }
+        var metaCouleur = document.querySelector('meta[name="theme-color"]');
+        if (metaCouleur) {
+          metaCouleur.setAttribute("content", sombre ? "#111614" : "#f6f4ef");
+        }
+      } catch (erreur) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
